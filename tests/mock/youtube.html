@@ -101,6 +101,16 @@
     await frame();
     check("refused save clears the tick", !b.classList.contains("wlt-wl-added"));
     check("refused save says why", document.querySelector(".wlt-toast")?.textContent.includes("refused"));
+
+    WatchLaterApi.addVideos = async () => {
+      const error = new Error("your Watch Later list is full. Remove some videos to make room.");
+      error.code = "playlist-full";
+      throw error;
+    };
+    b.click();
+    await frame();
+    check("full list: toast says the list is full", document.querySelector(".wlt-toast")?.textContent.includes("list is full"));
+    check("full list: toast offers Open Watch Later", document.querySelector(".wlt-toast-action")?.textContent === "Open Watch Later");
     WatchLaterApi.addVideos = workingAdd;
 
     // YouTube reuses thumbnails: same elements, different video.

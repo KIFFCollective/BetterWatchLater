@@ -65,8 +65,31 @@ const WatchLaterApi = (() => {
       body: JSON.stringify({ context: config("INNERTUBE_CONTEXT"), ...body }),
     });
 
-    if (!response.ok) throw new Error(`YouTube answered ${response.status} to ${endpoint}.`);
+    if (!response.ok) throw await errorFrom(response, endpoint);
     return response.json();
+  }
+
+  // YouTube explains most refusals in a JSON body, for example
+  // { error: { code: 400, message: "Maximum playlist size exceeded.", ... } }.
+  // We spot the ones we have a better message for and tag them with a code
+  // so the page can react (content.js checks error.code).
+  async function errorFrom(response, endpoint) {
+    let message = "";
+    try {
+      message = (await response.json())?.error?.message ?? "";
+    } catch {
+      // Not JSON. Fall back to the status number.
+    }
+
+    if (/maximum playlist size/i.test(message)) {
+      const error = new Error("your Watch Later list is full. Remove some videos to make room.");
+      error.code = "playlist-full";
+      return error;
+    }
+
+    return new Error(message
+      ? `YouTube answered ${response.status}: ${message}`
+      : `YouTube answered ${response.status} to ${endpoint}.`);
   }
 
   async function editWatchLater(actions) {

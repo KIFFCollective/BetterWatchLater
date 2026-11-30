@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- When your Watch Later list is full, the toast now says so instead of "YouTube answered 400", and gives you an "Open Watch Later" button to go and make room. Other refusals now show YouTube's own reason where it gives one.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

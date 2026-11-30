@@ -67,6 +67,17 @@
     toastTimer = setTimeout(() => toast.remove(), 7000);
   }
 
+  // Shows why YouTube refused an add. When the list is full, offer a way
+  // straight to it so you can clear some space.
+  function showAddError(prefix, error) {
+    const onWatchLater = location.pathname === "/playlist" &&
+      new URLSearchParams(location.search).get("list") === "WL";
+    const action = error.code === "playlist-full" && !onWatchLater
+      ? { label: "Open Watch Later", run: () => location.assign("/playlist?list=WL") }
+      : undefined;
+    showToast(`${prefix}: ${error.message}`, action);
+  }
+
   // ---------- Removing a single video ----------
 
   // We hide rows rather than deleting them, because YouTube owns those
@@ -121,7 +132,7 @@
       showToast(`Put "${title}" back`);
     } catch (error) {
       hideRow(row, videoId);
-      showToast(`Couldn't undo: ${error.message}`);
+      showAddError("Couldn't undo", error);
     }
   }
 
@@ -529,7 +540,7 @@
     addition.catch(error => {
       addedIds.delete(videoId);
       syncAddedState(videoId);
-      showToast(`Couldn't add "${title}" to Watch Later: ${error.message}`);
+      showAddError(`Couldn't add "${title}" to Watch Later`, error);
     });
   }
 
