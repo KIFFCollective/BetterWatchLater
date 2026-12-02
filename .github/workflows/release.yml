@@ -13,7 +13,8 @@
 #
 # It can also be run by hand from the Actions tab for a tag that already
 # exists. Mozilla submission is off by default for hand runs, because Mozilla
-# rejects any version number it has seen before.
+# rejects any version number it has seen before. If the tag already has a
+# GitHub release, a hand run leaves it alone and sends its zip to Mozilla.
 
 name: Release
 
@@ -70,14 +71,30 @@ jobs:
           .github/scripts/build-zip.sh "$TAG" "better-watch-later-${TAG#v}.zip"
           unzip -l "better-watch-later-${TAG#v}.zip"
 
+      # A hand run for a tag that already has a release (for example, to retry
+      # the Mozilla job when "Re-run failed jobs" isn't possible) leaves that
+      # release as it is and passes its own zip on, so Mozilla still gets
+      # exactly the file attached to the GitHub release.
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
         run: |
-          gh release create "$TAG" "better-watch-later-${TAG#v}.zip" \
-            --title "Better Watch Later ${TAG#v}" \
-            --notes-file release-notes.md \
-            --verify-tag
+          zip="better-watch-later-${TAG#v}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$EVENT" != "workflow_dispatch" ]; then
+              echo "::error::A GitHub release for $TAG already exists."
+              exit 1
+            fi
+            echo "The release for $TAG already exists. Using its zip instead of making a new one."
+            gh release download "$TAG" --pattern "$zip" --clobber
+            unzip -l "$zip"
+          else
+            gh release create "$TAG" "$zip" \
+              --title "Better Watch Later ${TAG#v}" \
+              --notes-file release-notes.md \
+              --verify-tag
+          fi
 
       # Hand the exact zip and notes to the amo job, so Mozilla gets the same
       # files as the GitHub release.
