@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- "Download list (CSV)" button on the Watch Later page. It saves your whole list as a CSV file with each video's position, title, link, channel, length, how much you've watched, views, when it was published, type (video, Short, live or upcoming) and whether it can still be played. It's meant for a spreadsheet, or for handing to an AI to help sort the list.
+
 ## [0.2.2] - 2026-12-02
 
 ### Fixed

@@ -1,5 +1,5 @@
 // Adds the Watch Later UI: a remove button on every row, plus a small panel
-// with "Remove watched" and "Shuffle".
+// with "Remove watched", "Shuffle" and "Download list".
 //
 // On every other YouTube page it adds a small clock button to each video
 // thumbnail, which saves that video to Watch Later in one click.
@@ -177,16 +177,25 @@
     }
   }
 
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  // Hands the browser a file to save, as if you'd clicked a download link.
+  function saveFile(name, text, type) {
+    const blob = new Blob([text], { type });
+    const link = element("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
   // Before a bulk removal we save the list to a file, so nothing is ever
   // truly lost: you can always see what was removed and re-add it.
   function downloadBackup(videos) {
     const lines = videos.map(v => `https://www.youtube.com/watch?v=${v.videoId}\t${v.title}`);
-    const blob = new Blob([lines.join("\n")], { type: "text/plain" });
-    const link = element("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `watch-later-removed-${new Date().toISOString().slice(0, 10)}.txt`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    saveFile(`watch-later-removed-${today()}.txt`, lines.join("\n"), "text/plain");
   }
 
   async function removeWatched(threshold, button) {
@@ -233,6 +242,28 @@
       }
 
       statusLine.textContent = `Done. Removed ${removed} watched videos.`;
+    } catch (error) {
+      statusLine.textContent = `Stopped: ${error.message}`;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // ---------- Download the whole list ----------
+
+  // Saves every video on the list (not just what's loaded on screen) as a
+  // CSV file, for a spreadsheet or for an AI to go through.
+  async function downloadList(button) {
+    button.disabled = true;
+
+    try {
+      statusLine.textContent = "Scanning your Watch Later…";
+      const all = await WatchLaterApi.fetchAllVideos(count => {
+        statusLine.textContent = `Scanning… ${count} videos`;
+      });
+
+      saveFile(`watch-later-${today()}.csv`, WatchLaterCsv.fromVideos(all), "text/csv;charset=utf-8");
+      statusLine.textContent = `Downloaded a list of ${all.length} videos.`;
     } catch (error) {
       statusLine.textContent = `Stopped: ${error.message}`;
     } finally {
@@ -288,9 +319,12 @@
     const shuffleButton = element("button", "wlt-panel-button", "Shuffle loaded");
     shuffleButton.addEventListener("click", shuffleLoadedRows);
 
+    const downloadButton = element("button", "wlt-panel-button", "Download list (CSV)");
+    downloadButton.addEventListener("click", () => downloadList(downloadButton));
+
     statusLine = element("div", "wlt-status");
 
-    root.append(thresholdRow, removeWatchedButton, shuffleButton, statusLine);
+    root.append(thresholdRow, removeWatchedButton, shuffleButton, downloadButton, statusLine);
     return root;
   }
 

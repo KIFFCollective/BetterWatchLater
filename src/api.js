@@ -223,16 +223,51 @@ const WatchLaterApi = (() => {
     }
   }
 
-  function toVideo(renderer) {
+  // YouTube writes text either as { simpleText } or as { runs: [{ text }] }.
+  function textOf(node) {
+    return node?.simpleText ?? node?.runs?.map(run => run.text).join("") ?? "";
+  }
+
+  // Everything we can tell about a video from the playlist itself, without
+  // fetching each video's own page. Text such as "1.2M views" and
+  // "3 years ago" is in your YouTube language, exactly as the page shows it.
+  function toVideo(renderer, fallbackPosition) {
     let percentWatched = 0;
+    let badge = "";
     walk(renderer, (key, value) => {
       if (key === "percentDurationWatched") percentWatched = value;
+      if (key === "thumbnailOverlayTimeStatusRenderer") badge = value.style ?? "";
+      return false;
     });
 
+    const byline = renderer.shortBylineText?.runs?.[0];
+    const channelPath = byline?.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl;
+    const channelId = byline?.navigationEndpoint?.browseEndpoint?.browseId;
+
+    // "1.2M views • 3 years ago"
+    const [views = "", ...published] = textOf(renderer.videoInfo).split(" • ");
+
+    let type = "video";
+    if (badge === "SHORTS" || renderer.navigationEndpoint?.reelWatchEndpoint) type = "short";
+    else if (badge === "UPCOMING" || renderer.upcomingEventData) type = "upcoming";
+    else if (badge === "LIVE") type = "live";
+
+    const seconds = Number(renderer.lengthSeconds);
     return {
       videoId: renderer.videoId,
-      title: renderer.title?.runs?.[0]?.text ?? renderer.title?.simpleText ?? "(untitled)",
+      title: textOf(renderer.title) || "(untitled)",
       percentWatched,
+      position: Number(textOf(renderer.index)) || fallbackPosition,
+      channel: byline?.text ?? "",
+      channelUrl: channelPath ? `https://www.youtube.com${channelPath}`
+        : channelId ? `https://www.youtube.com/channel/${channelId}` : "",
+      duration: textOf(renderer.lengthText),
+      durationSeconds: Number.isFinite(seconds) && renderer.lengthSeconds !== undefined ? seconds : null,
+      views,
+      published: published.join(" • "),
+      type,
+      // Private and deleted videos stay on the list but can't be played.
+      playable: renderer.isPlayable !== false,
     };
   }
 
@@ -248,7 +283,7 @@ const WatchLaterApi = (() => {
 
       walk(page, (key, value) => {
         if (key === "playlistVideoRenderer") {
-          videos.push(toVideo(value));
+          videos.push(toVideo(value, videos.length + 1));
           return true;
         }
         if (key === "continuationCommand") {

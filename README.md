@@ -28,6 +28,7 @@ Now it exists and we use it every day. That's Good!
 
 - **One-click remove.** Every video gets a ✕ button. Click it and the video is gone, with an Undo button in case you slip.
 - **Remove watched videos.** Scans the whole playlist (not just what's loaded on screen), finds videos you've watched past a percentage you choose (default 90%), shows you what it found and asks before removing anything. It downloads a backup list of those videos first, so nothing is lost for good.
+- **Download the list.** Saves your whole Watch Later list (not just what's loaded on screen) as a CSV file: position, title, link, channel, length, how much you've watched, views, when it was published, whether it's a Short or live, and whether it can still be played. Open it in a spreadsheet, or give it to an AI to help you decide what to keep.
 - **Shuffle.** Shows the loaded videos in random order. This only changes what you see; reload to get YouTube's order back.
 - **One-click add.** Every video thumbnail on YouTube gets a small clock button in its top-right corner. Click it and the video is added to Watch Later, with an Undo button in case you slip. YouTube's own "Save to Watch Later" option is sometimes missing from a page or grid. This one is always in the same place.
 
@@ -44,6 +45,7 @@ To try out a local copy in Firefox instead, open `about:debugging#/runtime/this-
 ## How it works
 
 - `src/api.js` calls the same internal YouTube endpoints the website itself uses when you add or remove a video from the three-dot menu.
+- `src/csv.js` turns the list into the CSV file for "Download list".
 - `src/content.js` adds the ✕ buttons and the panel on the Watch Later page, adds the clock button to thumbnails everywhere else, and keeps up with YouTube's page changes.
 - `src/styles.css` uses YouTube's own colours, so it follows light and dark mode.
 - `icons/icon.svg` is the icon's source. Chrome can't use SVG icons, so the manifest points at PNG copies in `icons/`. If you change the SVG, export it again at 16, 32, 48, 96 and 128 pixels with the same file names.
@@ -58,6 +60,7 @@ Every pull request, and every push to `main`, runs these on GitHub. They publish
 |---|---|
 | JavaScript files parse and `manifest.json` is valid | `node tests/check-syntax.mjs` |
 | Watch Later changes go one request at a time, are batched, and retry a 409 | `node tests/check-api-queue.mjs` |
+| The CSV download reads every page of the list and quotes titles safely | `node tests/check-csv.mjs` |
 | Clock button tests on a mock YouTube page, in Chrome and Firefox | `node tests/run.mjs chrome` or `firefox` |
 | Trial build of the zip: nothing missing, nothing extra | `.github/scripts/build-zip.sh HEAD trial.zip`, then `node tests/check-zip.mjs trial.zip` |
 

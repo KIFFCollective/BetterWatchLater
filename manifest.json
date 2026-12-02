@@ -19,7 +19,7 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["src/api.js", "src/content.js"],
+      "js": ["src/api.js", "src/csv.js", "src/content.js"],
       "world": "MAIN",
       "run_at": "document_idle"
     }

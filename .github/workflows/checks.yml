@@ -23,8 +23,8 @@ jobs:
           node-version: 22
       - run: node tests/check-syntax.mjs
 
-  api-queue:
-    name: Watch Later request queue
+  api:
+    name: Request queue and CSV export
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -32,6 +32,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/check-api-queue.mjs
+      - run: node tests/check-csv.mjs
 
   mock-tests:
     name: Mock tests (${{ matrix.browser }})
