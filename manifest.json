@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Better Watch Later",
   "version": "0.3.0",
-  "description": "One-click remove, bulk remove watched videos, and shuffle for YouTube's Watch Later playlist. Open source (GPL-3.0).",
+  "description": "One-click add and remove, bulk remove watched, shuffle and CSV download for YouTube's Watch Later list. Open source (GPL-3.0).",
   "homepage_url": "https://github.com/KIFFCollective/BetterWatchLater",
   "icons": {
     "16": "icons/icon-16.png",

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The extension's description now mentions one-click add and the CSV download.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
