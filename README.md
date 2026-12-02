@@ -57,6 +57,7 @@ Every pull request, and every push to `main`, runs these on GitHub. They publish
 | Check | Run it yourself |
 |---|---|
 | JavaScript files parse and `manifest.json` is valid | `node tests/check-syntax.mjs` |
+| Watch Later changes go one request at a time, are batched, and retry a 409 | `node tests/check-api-queue.mjs` |
 | Clock button tests on a mock YouTube page, in Chrome and Firefox | `node tests/run.mjs chrome` or `firefox` |
 | Trial build of the zip: nothing missing, nothing extra | `.github/scripts/build-zip.sh HEAD trial.zip`, then `node tests/check-zip.mjs trial.zip` |
 

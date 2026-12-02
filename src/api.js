@@ -81,21 +81,117 @@ const WatchLaterApi = (() => {
       // Not JSON. Fall back to the status number.
     }
 
+    let error;
     if (/maximum playlist size/i.test(message)) {
-      const error = new Error("your Watch Later list is full. Remove some videos to make room.");
+      error = new Error("your Watch Later list is full. Remove some videos to make room.");
       error.code = "playlist-full";
-      return error;
+    } else if (response.status === 409) {
+      // YouTube is still busy with an earlier change to the same playlist.
+      error = new Error("YouTube was still busy with your last change. Try again in a moment.");
+    } else {
+      error = new Error(message
+        ? `YouTube answered ${response.status}: ${message}`
+        : `YouTube answered ${response.status} to ${endpoint}.`);
     }
-
-    return new Error(message
-      ? `YouTube answered ${response.status}: ${message}`
-      : `YouTube answered ${response.status} to ${endpoint}.`);
+    error.status = response.status;
+    return error;
   }
 
-  async function editWatchLater(actions) {
-    const result = await post("browse/edit_playlist", { playlistId: PLAYLIST_ID, actions });
-    if (result.status !== "STATUS_SUCCEEDED") {
-      throw new Error("YouTube didn't confirm the change.");
+  // ---------- Changes to Watch Later, one request at a time ----------
+  //
+  // YouTube answers 409 (conflict) when a change to a playlist arrives while
+  // an earlier change to it is still being made. That happens as soon as you
+  // click remove on a few videos in quick succession.
+  //
+  // So every change waits in one queue and only one request is ever on its
+  // way. Changes that pile up while a request is out are sent together in
+  // the next one, so clicking fast is no slower than clicking slowly. If
+  // YouTube still answers 409, we wait a little and try again.
+
+  const MAX_ACTIONS_PER_REQUEST = 50;
+  const RETRY_DELAYS_MS = [500, 1000, 2000];
+
+  const pendingChanges = []; // { actions, resolve, reject }
+  let sendingChanges = false;
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function editWatchLater(actions) {
+    return new Promise((resolve, reject) => {
+      pendingChanges.push({ actions, resolve, reject });
+      if (!sendingChanges) sendPendingChanges();
+    });
+  }
+
+  function videoIdOf(action) {
+    return action.removedVideoId ?? action.addedVideoId;
+  }
+
+  // Takes changes from the front of the queue to send together. It stops
+  // before a change to a video that's already in the batch, so a remove and
+  // its undo always go in separate requests, in the order they were made.
+  function takeBatch() {
+    const batch = [pendingChanges.shift()];
+    const videoIds = new Set(batch[0].actions.map(videoIdOf));
+    let size = batch[0].actions.length;
+
+    while (pendingChanges.length > 0) {
+      const next = pendingChanges[0];
+      if (size + next.actions.length > MAX_ACTIONS_PER_REQUEST) break;
+      if (next.actions.some(action => videoIds.has(videoIdOf(action)))) break;
+
+      batch.push(pendingChanges.shift());
+      next.actions.forEach(action => videoIds.add(videoIdOf(action)));
+      size += next.actions.length;
+    }
+    return batch;
+  }
+
+  async function sendPendingChanges() {
+    sendingChanges = true;
+
+    while (pendingChanges.length > 0) {
+      const batch = takeBatch();
+      try {
+        await sendWithRetry(batch.flatMap(change => change.actions));
+        batch.forEach(change => change.resolve());
+        continue;
+      } catch (error) {
+        if (batch.length === 1) {
+          batch[0].reject(error);
+          continue;
+        }
+      }
+
+      // The combined request failed. One bad video shouldn't bring back every
+      // other video you removed with it, so send each change on its own.
+      for (const change of batch) {
+        try {
+          await sendWithRetry(change.actions);
+          change.resolve();
+        } catch (error) {
+          change.reject(error);
+        }
+      }
+    }
+
+    sendingChanges = false;
+  }
+
+  async function sendWithRetry(actions) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await post("browse/edit_playlist", { playlistId: PLAYLIST_ID, actions });
+        if (result.status !== "STATUS_SUCCEEDED") {
+          throw new Error("YouTube didn't confirm the change.");
+        }
+        return;
+      } catch (error) {
+        if (error.status !== 409 || attempt >= RETRY_DELAYS_MS.length) throw error;
+        await sleep(RETRY_DELAYS_MS[attempt]);
+      }
     }
   }
 

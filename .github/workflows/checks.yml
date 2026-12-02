@@ -23,6 +23,16 @@ jobs:
           node-version: 22
       - run: node tests/check-syntax.mjs
 
+  api-queue:
+    name: Watch Later request queue
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tests/check-api-queue.mjs
+
   mock-tests:
     name: Mock tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
