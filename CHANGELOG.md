@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 
 - "Download list (CSV)" button on the Watch Later page. It saves your whole list as a CSV file with each video's position, title, link, channel, length, how much you've watched, views, when it was published, type (video, Short, live or upcoming) and whether it can still be played. It's meant for a spreadsheet, or for handing to an AI to help sort the list.
@@ -69,7 +71,8 @@ First release, submitted to addons.mozilla.org.
 - Firefox data collection declaration (`none`), required by addons.mozilla.org.
 - Link to the source code on the add-on's page.
 
-[Unreleased]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.1.3...v0.2.0
