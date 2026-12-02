@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+
+### Fixed
+
+- Removing videos quickly one after another no longer fails with "YouTube answered 409". Changes now go to YouTube one request at a time, and any you make while one is on its way are sent together in the next. If YouTube still says it is busy, we wait a moment and try again.
+
 ## [0.2.1] - 2026-11-29
 
 ### Changed
@@ -59,7 +65,8 @@ First release, submitted to addons.mozilla.org.
 - Firefox data collection declaration (`none`), required by addons.mozilla.org.
 - Link to the source code on the add-on's page.
 
-[Unreleased]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/KIFFCollective/BetterWatchLater/compare/v0.1.2...v0.1.3
