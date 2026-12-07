@@ -17,8 +17,8 @@ jobs:
     name: JavaScript syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: node tests/check-syntax.mjs
@@ -27,8 +27,8 @@ jobs:
     name: Request queue and CSV export
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: node tests/check-api-queue.mjs
@@ -42,8 +42,8 @@ jobs:
       matrix:
         browser: [chrome, firefox]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: node tests/run.mjs ${{ matrix.browser }}
@@ -52,8 +52,8 @@ jobs:
     name: Trial build of the zip
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: .github/scripts/build-zip.sh HEAD better-watch-later-trial.zip
