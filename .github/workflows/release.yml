@@ -45,7 +45,7 @@ jobs:
       # On a tag push this is the tagged commit. On a hand run it's the branch
       # you picked (normally main), which has the changelog for every version.
       - name: Check out the code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0  # full history and tags, so we can read files from the tag
 
@@ -99,7 +99,7 @@ jobs:
       # Hand the exact zip and notes to the amo job, so Mozilla gets the same
       # files as the GitHub release.
       - name: Pass the zip and notes to the Mozilla job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-files
           path: |
@@ -126,7 +126,7 @@ jobs:
           fi
 
       - name: Get the zip and notes from the release job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-files
 
@@ -145,7 +145,7 @@ jobs:
             '{version: {release_notes: {"en-US": $notes}}}' > amo-metadata.json
           cat amo-metadata.json
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
